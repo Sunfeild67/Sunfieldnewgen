@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>BORN OF SUNFIELD</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+body {
+    margin:0; padding:0;
+    font-family:'Roboto', sans-serif;
+    color:#ccc;
+    text-align:center;
+    overflow-x:hidden;
+    background: linear-gradient(120deg,#0d1117,#1b1f2a,#0d1117);
+    background-size:400% 400%;
+    animation: gradientBG 15s ease infinite;
+}
+
+@keyframes gradientBG {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+h1 { font-family:'Orbitron',sans-serif; font-size:4em; margin-bottom:10px; color:#aaa; text-shadow:0 0 15px #333; }
+h2.subtitle { font-family:'Orbitron',sans-serif; font-size:1.6em; margin-bottom:30px; color:#888; text-shadow:0 0 10px #222; }
+
+.tabs {
+    display:flex; justify-content:center; gap:20px; margin-bottom:30px;
+}
+.tab {
+    padding:15px 25px; border-radius:25px; background:#1a1a1a; color:#aaa; font-weight:bold; cursor:pointer; transition:0.3s; box-shadow:0 5px 20px rgba(0,0,0,0.7);
+}
+.tab.active { background:#333; color:#fff; box-shadow:0 5px 25px rgba(0,0,0,0.9); }
+.tab:hover { background:#2a2a2a; color:#fff; }
+
+#rolesSummary { margin-top:30px; display:flex; justify-content:center; gap:30px; flex-wrap:wrap; }
+.role-card { background:#222; padding:20px; border-radius:20px; min-width:150px; box-shadow:0 5px 20px rgba(0,0,0,0.6); transition:0.3s; cursor:pointer; }
+.role-card:hover { transform: translateY(-5px); box-shadow:0 10px 30px rgba(0,0,0,0.8); }
+
+#featuredMembers { margin-top:40px; display:flex; justify-content:center; gap:25px; flex-wrap:wrap; }
+.featured-member-wrapper { position:relative; display:flex; flex-direction:column; align-items:center; cursor:pointer; }
+.featured-member img { width:80px; height:80px; border-radius:50%; border:2px solid #555; transition: transform 0.3s, box-shadow 0.3s; }
+.featured-member img:hover { transform: scale(1.1); box-shadow:0 0 10px #00ffff, 0 0 20px #ff6ec4; }
+.featured-member div { margin-top:5px; font-weight:bold; }
+.status-dot {
+    position:absolute; bottom:5px; right:5px; width:15px; height:15px; border-radius:50%; border:2px solid #111;
+}
+.status-dot.online { background:#00ff00; animation:pulse 1.5s infinite; }
+.status-dot.offline { background:#888; }
+@keyframes pulse { 0%{transform:scale(1);box-shadow:0 0 5px #00ff00,0 0 10px #00ff00;} 50%{transform:scale(1.3);box-shadow:0 0 10px #00ff00,0 0 20px #00ff00;} 100%{transform:scale(1);box-shadow:0 0 5px #00ff00,0 0 10px #00ff00;} }
+
+.members { margin:20px auto; max-width:800px; display:none; padding:30px; border-radius:25px; background:#111; box-shadow:0 10px 40px rgba(0,0,0,0.8); }
+.member-item { background:#1a1a1a; margin:14px 0; padding:15px; border-radius:20px; font-weight:bold; font-size:1.2em; cursor:pointer; display:flex; align-items:center; color:#ccc; transition: transform 0.3s, box-shadow 0.3s, color 0.3s, background 0.5s; box-shadow:0 5px 20px rgba(0,0,0,0.6); position:relative; animation: floatUpDown 3s ease-in-out infinite; }
+.member-item img { width:60px; height:60px; border-radius:50%; margin-right:18px; border:2px solid #555; transition: transform 0.3s, box-shadow 0.3s; }
+.member-item:hover { transform: translateY(-8px) scale(1.05); box-shadow:0 12px 40px rgba(0,0,0,0.8),0 0 10px #00ffff,0 0 20px #ff6ec4; color:#fff; background:linear-gradient(90deg,#222,#333,#444); }
+.member-item:hover img { transform: scale(1.1); box-shadow:0 0 10px #00ffff,0 0 20px #ff6ec4; }
+@keyframes floatUpDown{0%{transform:translateY(0);}50%{transform:translateY(-6px);}100%{transform:translateY(0);}}
+
+/* Pagination */
+.pagination { margin-top:25px; display:flex; justify-content:center; align-items:center; gap:15px; }
+.page-btn { background:#222; color:#ccc; border:none; padding:12px 25px; border-radius:20px; cursor:pointer; font-weight:bold; transition:0.3s; box-shadow:0 5px 20px rgba(0,0,0,0.7);}
+.page-btn:hover:not(:disabled){background:#333;color:#fff;box-shadow:0 8px 25px rgba(0,0,0,0.8);}
+.page-btn:disabled{cursor:not-allowed;opacity:0.5;}
+.page-number{font-weight:bold;color:#aaa;}
+#backBtn{margin-top:25px;background:#333;color:#fff;border:none;padding:12px 30px;border-radius:25px;cursor:pointer;font-weight:bold;box-shadow:0 5px 25px rgba(0,0,0,0.7);transition:0.3s;}
+#backBtn:hover{background:#444;transform:scale(1.05);}
+
+footer { margin-top:60px; padding:20px 0; font-size:0.95em; color:#666; }
+@media(max-width:768px){ h1{font-size:3em;} h2.subtitle{font-size:1.3em;} .tab{padding:12px 18px;font-size:0.95em;} .member-item{font-size:1em;padding:12px;} #rolesSummary .role-card{min-width:120px;} }
+</style>
+</head>
+<body>
+
+<h1>BORN OF SUNFIELD</h1>
+<h2 class="subtitle">ALL MEMBER IN SUNFIELD</h2>
+
+<div id="rolesContainer">
+    <div class="tabs">
+        <div class="tab active" data-role="all">Member Sunfield</div>
+        <div class="tab" data-role="boss">Boss</div>
+        <div class="tab" data-role="leader">Leader</div>
+        <div class="tab" data-role="support">Support</div>
+    </div>
+
+    <div id="rolesSummary">
+        <div class="role-card" data-role="boss">Boss<br><b>0 Members</b></div>
+        <div class="role-card" data-role="leader">Leader<br><b>0 Members</b></div>
+        <div class="role-card" data-role="support">Support<br><b>0 Members</b></div>
+        <div class="role-card" data-role="all">Member Sunfield<br><b>0 Members</b></div>
+    </div>
+
+    <div id="featuredMembers"></div>
+</div>
+
+<div class="members" id="membersContainer">
+    <h2 id="memberTitle"></h2>
+    <div id="memberList"></div>
+    <div class="pagination">
+        <button class="page-btn" id="prevPage">ก่อนหน้า</button>
+        <span class="page-number" id="pageInfo">1 / 1</span>
+        <button class="page-btn" id="nextPage">ถัดไป</button>
+    </div>
+    <button id="backBtn">กลับหน้าหลัก</button>
+</div>
+
+<footer>
+    Designed by Nel Winterfell Aaron | Update List ฆ14/10/2025 | Power by Sunfield
+</footer>
+
+<script>
+const allMembersData = {
+    boss:[{name:"Luksorn Sunfield",facebook:"https://www.facebook.com/moji.winterfell.alpha?locale=th_TH",avatar:"https://i.postimg.cc/kGWNPrF9/533293006-122206432520097818-4107734404049013067-n.jpg"}],
+    leader:[
+        {name:"Jayryux Sunfield",facebook:"https://www.facebook.com/taro.sunfield?locale=th_TH",avatar:"https://i.postimg.cc/B6QRvgwG/111.jpg"},
+        {name:"Jezuz Sunfield",facebook:"https://www.facebook.com/jesuss.sunfield?locale=th_TH",avatar:"https://i.postimg.cc/BQL9DmSr/sad.jpg"},
+        {name:"Rabel Sunfield",facebook:"https://www.facebook.com/rabel.on.marverick?locale=th_TH",avatar:"https://i.postimg.cc/rFnG695R/123333.jpg"},
+        {name:"Shion Sunfield",facebook:"https://www.facebook.com/shion.felony?locale=th_TH",avatar:"https://i.postimg.cc/qqY7wgCn/23233.jpg"},
+        {name:"ลูก้า ซันฟิล",facebook:"https://www.facebook.com/luca.sunfield?locale=th_TH",avatar:"https://i.postimg.cc/8C1ThLnd/3434.jpg"}
+    ],
+    support:[
+        {name:"Salmon Winterfell",facebook:"https://www.facebook.com/Salmon.winterfell",avatar:"https://i.postimg.cc/Znk59HCr/F1.jpg"},
+        {name:"Zerk Winterfell",facebook:"https://www.facebook.com/Zerxwtfalpha",avatar:"https://i.postimg.cc/sD4gXpyz/F2.jpg"},
+        {name:"Noel Winterfell Godyouknow",facebook:"https://www.facebook.com/noel.alpha.475473",avatar:"https://i.postimg.cc/VNpYTg90/F3.jpg"},
+        {name:"Lin Winterfell Alpha",facebook:"https://www.facebook.com/lin.ro.900",avatar:"https://i.postimg.cc/fbpwFC7t/F4.jpg"},
+        {name:"Chanom Winterfell Alpha",facebook:"https://www.facebook.com/chanom.winterfell.alpha",avatar:"https://i.postimg.cc/g0QY5syn/F5.jpg"},
+        {name:"ThiwKhao Winterfell Alpha",facebook:"https://www.facebook.com/thiwkhao.alpha.2002",avatar:"https://i.postimg.cc/DwZVQsV6/F6.jpg"},
+        {name:"Xyn Winterfell Alpha",facebook:"https://www.facebook.com/Xynwtfalpha",avatar:"https://i.postimg.cc/YCpr5j5v/F7.jpg"},
+        {name:"Tee Winterfell Dara",facebook:"https://www.facebook.com/tee.d.gol",avatar:"https://i.postimg.cc/0y8kTrTw/F8.png"},
+        {name:"Vincent Fitzroystronggest",facebook:"https://www.facebook.com/vincentdfq",avatar:"https://i.postimg.cc/SxySBjB4/F9.jpg"},
+    ],
+    member:[
+        {name:"Aam Sunfield",facebook:"https://www.facebook.com/aam.daywinzy",avatar:"https://i.postimg.cc/25t0Zchj/A1.jpg"},
+        {name:"Abang Sunfield",facebook:"https://www.facebook.com/abang.og",avatar:"https://i.postimg.cc/VN0VDPY0/A2.jpg"},
+        {name:"Arther Sunfield",facebook:"https://www.facebook.com/mikel.mmd",avatar:"https://i.postimg.cc/3x9jY2FK/1.jpg"},
+        {name:"Belileyzlifz Sunfield",facebook:"https://www.facebook.com/profile.php?id=61579650230297&mibextid=wwXIfr&rdid=1OknNJLkY00NaSfb&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F19iEjMoX5Z%2F%3Fmibextid%3DwwXIfr#",avatar:"https://i.postimg.cc/wj95CwLq/2.jpg"},
+        {name:"Bew Sunfield",facebook:"https://www.facebook.com/share/1GKbPpHfFq/?mibextid=wwXIfr",avatar:"https://i.postimg.cc/QMszngxk/1.jpg"},
+        {name:"Blue Sunfield",facebook:"https://www.facebook.com/HightBlueSlope",avatar:"https://i.postimg.cc/bvT5XGsb/2.jpg"},
+        {name:"Bobby Sunfield",facebook:"https://www.facebook.com/bobby.sunfieldstyle/?rdid=mOff5qTa1081moFz",avatar:"https://i.postimg.cc/vmzKR1c5/3.jpg"},
+        {name:"BoomWow Sunfield",facebook:"https://www.facebook.com/share/1CJWMS6ejB/",avatar:"https://i.postimg.cc/KYNWXKRT/4.jpg"},
+        {name:"Caramel Sunfield",facebook:"https://www.facebook.com/caramell.sunfield?locale=th_TH",avatar:"https://i.postimg.cc/1zHdxgfG/5.jpg"},
+        {name:"Cheetah Sunfield",facebook:"https://www.facebook.com/cheetah.weaton/",avatar:"https://i.postimg.cc/k5cHrVBF/6.jpg"},
+        {name:"Chopper Sunfield",facebook:"https://www.facebook.com/share/192wSJMDqG/?mibextid=wwXIfr",avatar:"https://i.postimg.cc/k5cHrVBv/7.jpg"},
+        {name:"Cocoa Sunfield",facebook:"https://www.facebook.com/cocoa.leoyanngao",avatar:"https://i.postimg.cc/ZYVy9Jd4/Sunfeild.png"},
+        {name:"Dave Sunfield",facebook:"",avatar:"https://i.postimg.cc/ZYVy9Jd4/Sunfeild.png"},
+        {name:"Dion Sunfield",facebook:"ไม่ประสงค์บอกเฟส",avatar:"https://i.postimg.cc/ZYVy9Jd4/Sunfeild.png"},
+        {name:"Dxnut Sunfield",facebook:"https://www.facebook.com/dxnut.sunfield#",avatar:"https://i.postimg.cc/5t3rcH6P/9.jpg"},
+        {name:"Dreammer Sunfield",facebook:"https://www.facebook.com/share/16jDoQA9AJ/?mibextid=wwXIfr",avatar:"https://i.postimg.cc/xdRZrkcg/8.jpg"},
+        {name:"First Sunfield",facebook:"https://www.facebook.com/share/165FTkpXhZ/?mibextid=wwXIfr",avatar:"https://i.postimg.cc/KYNWXKRs/10.jpg"},
+        {name:"Fitztroy Sunfield",facebook:"https://www.facebook.com/profile.php?id=61554776849861&mibextid=wwXIfr&rdid=bQQcXoTRAXhlyeKN&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F19BjhANejG%2F%3Fmibextid%3DwwXIfr#",avatar:"https://i.postimg.cc/VvLgj4Rg/2.jpg"},
+        {name:"Frame Sunfield",facebook:"https://www.facebook.com/profile.php?id=100092468652684&mibextid=LQQJ4d",avatar:"https://i.postimg.cc/T1Y0rQ9z/3.jpg"},
+        {name:"Frank Sunfield",facebook:"https://www.facebook.com/nay.y.tx.x",avatar:"https://i.postimg.cc/1X5BpMHv/4.jpg"},
+        {name:"Fssad Sunfield",facebook:"https://www.facebook.com/share/16Kb21q6B4/?mibextid=wwXIfr",avatar:"https://i.postimg.cc/hvPs9Mrp/5.jpg"},
+        {name:"Fubuki Sunfield",facebook:"https://www.facebook.com/fubuki.onstarwynz/?rdid=d6qQM5rTmY4wzMJx",avatar:"https://i.postimg.cc/yxYjFnPG/6.jpg"},
+        {name:"Jaeben Sunfield",facebook:"https://www.facebook.com/jaoben.khaojee",avatar:"https://i.postimg.cc/HnszQ32K/7.jpg"},
+        {name:"Jaelin Sunfield",facebook:"https://www.facebook.com/Jaelin.Diffstyle",avatar:"https://i.postimg.cc/ZYVy9Jd4/Sunfeild.png"},
+        {name:"Jake Sunfield",facebook:"https://www.facebook.com/jake.deksunfield/",avatar:"https://i.postimg.cc/vZHhgGXs/1.jpg"},
+        {name:"Jay Sunfield",facebook:"https://www.facebook.com/baji.883580",avatar:"https://i.postimg.cc/mgXw7K64/2.jpg"},
+        {name:"Jeff Sunfield",facebook:"https://www.facebook.com/jeff.mafaktod",avatar:"https://i.postimg.cc/4xL5pjFT/3.jpg"},
+        {name:"Juk Sunfield",facebook:"ไม่มีเฟส",avatar:"https://i.postimg.cc/ZYVy9Jd4/Sunfeild.png"},
+        {name:"Julia Sunfield",facebook:"https://www.facebook.com/share/1NVhqA6BDT/?mibextid=wwXIfr",avatar:"https://i.postimg.cc/2ScwngXm/4.jpg"},
+        {name:"Jxhn Sunfield",facebook:"https://www.facebook.com/profile.php?id=61571747034678",avatar:"https://i.postimg.cc/T379nBHf/5.jpg"},
+        {name:"Kaojao Sunfield",facebook:"https://www.facebook.com/kaojao020?mibextid=wwXIfr",avatar:"https://i.postimg.cc/mgXw7K6L/6.jpg"},
+        {name:"Khaitom Sunfield",facebook:"https://www.facebook.com/khitom.daria/",avatar:"https://i.postimg.cc/dVHBGgSC/7.jpg"},
+        {name:"Khanom Sunfield",facebook:"https://www.facebook.com/khanom.robert",avatar:"https://i.postimg.cc/nhRkqNwL/8.jpg"},
+        {name:"Kenn Sunfield",facebook:"https://www.facebook.com/KennSunfield",avatar:"https://i.postimg.cc/x1xRLBF1/9.jpg"},
+        {name:"Kito Sunfield",facebook:"https://www.facebook.com/kito.edward.2024",avatar:"https://i.postimg.cc/L8CTjG0h/10.jpg"},
+        {name:"Kobe Sunfield",facebook:"https://www.facebook.com/K.kobeArrancar",avatar:"https://i.postimg.cc/4xL5pjFy/11.jpg"},
+        {name:"Lionel Sunfield",facebook:"https://www.facebook.com/lionel.deksunfield",avatar:"https://i.postimg.cc/NjJ4RZPK/12.jpg"},
+        {name:"Liu Sunfield",facebook:"https://www.facebook.com/liu.7790",avatar:"https://i.postimg.cc/BvjCpNdX/13.jpg"},
+        {name:"Love Sunfield",facebook:"https://www.facebook.com/love.yama.2025",avatar:"https://i.postimg.cc/Gp4jKzZ8/14.jpg"},
+        {name:"Lucuss Sunfield",facebook:"https://www.facebook.com/lucussenreal",avatar:"https://i.postimg.cc/251xGTPZ/15.jpg"},
+        {name:"Meen Sunfield",facebook:"https://www.facebook.com/profile.php?id=61570118076849&mibextid=ZbWKwL",avatar:"https://i.postimg.cc/s2MJmKtp/16.jpg"},
+        {name:"Mojo Sunfield",facebook:"https://www.facebook.com/mojo.jo.zeled",avatar:"https://i.postimg.cc/bvZRgLKx/17.jpg"},
+        {name:"Money Sunfield",facebook:"https://www.facebook.com/profile.php?id=61578809784398",avatar:"https://i.postimg.cc/SKnGdVw7/18.jpg"},
+        {name:"Nether Sunfield",facebook:"https://www.facebook.com/babyn3thervegagod",avatar:"https://i.postimg.cc/xdXP5gWx/19.jpg"},
+        {name:"Norin Sunfield",facebook:"https://www.facebook.com/chaiyaphatcpi",avatar:"https://i.postimg.cc/BvjCpNdw/20.jpg"},
+        {name:"Nel Sunfield",facebook:"https://www.facebook.com/profile.php?id=61569046151196",avatar:"https://i.postimg.cc/3Rv5sXDg/67.jpg"},
+        {name:"Poon Sunfield",facebook:"https://www.facebook.com/Werq.Vegagodyouknow",avatar:"https://i.postimg.cc/brVx1t3W/1.jpg"},
+        {name:"Oshi Sunfield",facebook:"https://www.facebook.com/oshi.diff",avatar:"https://i.postimg.cc/nrS4qD3t/2.png"},
+        {name:"Owener Sunfield",facebook:"https://www.facebook.com/dotvenz.etellreal",avatar:"https://i.postimg.cc/prcfKFsM/3.jpg"},
+        {name:"Pan Sunfield",facebook:"https://www.facebook.com/pannathat.twentyta?mibextid=wwXIfr&rdid=cdLfKXKvEiI8VfBy&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F178zF11h2C%2F%3Fmibextid%3DwwXIfr#",avatar:"https://i.postimg.cc/C5rGbqcg/4.png"},
+        {name:"Pipo Sunfield",facebook:"https://www.facebook.com/lisu.rankone",avatar:"https://i.postimg.cc/pLsBH3ft/1.jpg"},
+        {name:"Plotex Sunfield",facebook:"https://www.facebook.com/plotex.stickmin",avatar:"https://i.postimg.cc/6QTf5zcX/2.jpg"},
+        {name:"Pon Sunfield",facebook:"https://www.facebook.com/pon.pyp.2025",avatar:"https://i.postimg.cc/QMVJxSmD/3.jpg"},
+        {name:"Protae Sunfield",facebook:"https://www.facebook.com/atirod.surod",avatar:"https://i.postimg.cc/0Nr02ZnD/4.jpg"},
+        {name:"RealThug Sunfield",facebook:"https://www.facebook.com/realthug.leonard",avatar:"https://i.postimg.cc/XvXk7xLJ/5.jpg"},
+        {name:"Reset Sunfield",facebook:"https://www.facebook.com/reset.sunfield",avatar:"https://i.postimg.cc/TPhJYQ0D/6.jpg"},
+        {name:"Rinnackx Sunfield",facebook:"https://www.facebook.com/rxinnackx",avatar:"https://i.postimg.cc/k5DvXwsS/7.jpg"},
+        {name:"Rinrin Sunfield",facebook:"https://www.facebook.com/rinrin.sunfield",avatar:"https://i.postimg.cc/bvd9NLgQ/8.jpg"},
+        {name:"Ryu Sunfield",facebook:"https://www.facebook.com/ryu.sunfield",avatar:"https://i.postimg.cc/43MbKt2t/9.jpg "},
+        {name:"Scarlett Sunfield",facebook:"https://www.facebook.com/profile.php?id=61581164072488",avatar:"https://i.postimg.cc/0N3d6mXG/10.jpg"},
+        {name:"Scott Sunfield",facebook:"https://www.facebook.com/soctt.sunfield",avatar:"https://i.postimg.cc/s289BSH4/11.jpg"},
+        {name:"Sega Sunfield",facebook:"https://www.facebook.com/sega.magnolias",avatar:"https://i.postimg.cc/9fSt4TgN/12.jpg"},
+        {name:"Shion Sunfield",facebook:"https://www.facebook.com/shion.felony",avatar:"https://i.postimg.cc/SsMLcsw2/13.jpg"},
+        {name:"Soda Sunfield",facebook:"https://www.facebook.com/soda.daenkhwansia",avatar:"https://i.postimg.cc/Ls7BqfQ7/14.jpg"},
+        {name:"Somwang Sunfield",facebook:"https://www.facebook.com/profile.php?id=61578121228052",avatar:"https://i.postimg.cc/9fSt4TN5/15.jpg"},
+        {name:"Sophia Sunfield",facebook:"https://www.facebook.com/pepi.junior.182?_rdc=1&_rdr#",avatar:"https://i.postimg.cc/7621S6py/16.jpg "},
+        {name:"Sunny Sunfield",facebook:"https://www.facebook.com/pichnutm.leksirichai",avatar:"https://i.postimg.cc/DZXQ1ZtT/17.jpg"},
+        {name:"Taohu Sunfield",facebook:"https://www.facebook.com/taohu.nagata",avatar:"https://i.postimg.cc/W3km03Qp/18.jpg"},
+        {name:"Tew Sunfield",facebook:"https://www.facebook.com/tew.tuppong/",avatar:"https://i.postimg.cc/VvPqgw8L/19.jpg"},
+        {name:"Timmy Sunfield",facebook:"https://www.facebook.com/profile.php?id=61572374553832",avatar:"https://i.postimg.cc/zvYC7NrG/20.jpg"},
+        {name:"Tonkla Sunfield",facebook:"https://www.facebook.com/peter.krub.2025",avatar:"https://i.postimg.cc/pT5N8fWV/1.jpg"},
+        {name:"Tori Sunfield",facebook:"https://www.facebook.com/rei.g.mei",avatar:"https://i.postimg.cc/xCNrHvf1/2.jpg"},
+        {name:"Vee Sunfield",facebook:"https://www.facebook.com/profile.php?id=61556225680970&mibextid=wwXIfr&rdid=VBeSzMr9vAPO9LZd&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1EizbSN1WJ%2F%3Fmibextid%3DwwXI",avatar:"https://i.postimg.cc/RFJrf7S0/3.jpg"},
+        {name:"Vermilion Sunfield",facebook:"https://www.facebook.com/ka.no.359864?locale=th_TH",avatar:"https://i.postimg.cc/LXgdft9X/4.jpg"},
+        {name:"Vincent Sunfield",facebook:"https://www.facebook.com/vincentdfq?locale=th_TH",avatar:"https://i.postimg.cc/9Mw3Tdmw/5.jpg"},
+        {name:"Win Sunfield",facebook:"https://www.facebook.com/win.evermore.2025?locale=th_TH",avatar:"https://i.postimg.cc/d1ZMd2sG/6.jpg"},
+        {name:"Winner Sunfield",facebook:"https://www.facebook.com/removeremoveremoveremove.remove.2025?locale=th_TH",avatar:"https://i.postimg.cc/PxvGZWXZ/7.jpg"},
+        {name:"Zaika Sunfield",facebook:"https://www.facebook.com/profile.php?id=61551734673581",avatar:"https://i.postimg.cc/50QcvB4z/8.jpg"},
+    ]
+};
+
+let currentPage=1;
+let filteredMembers=[];
+const membersPerPage=5;
+
+const memberListEl=document.getElementById("memberList");
+const pageInfoEl=document.getElementById("pageInfo");
+const rolesContainer=document.getElementById("rolesContainer");
+const membersContainer=document.getElementById("membersContainer");
+const memberTitleEl=document.getElementById("memberTitle");
+const backBtn=document.getElementById("backBtn");
+const prevPageBtn=document.getElementById("prevPage");
+const nextPageBtn=document.getElementById("nextPage");
+const roleCards=document.querySelectorAll(".role-card");
+
+function updateSummary(){
+    roleCards.forEach(card=>{
+        const role=card.dataset.role;
+        const count = role === "all" ? allMembersData.member.length : allMembersData[role].length;
+        card.querySelector("b").textContent=`${count} Member${count>1?'s':''}`;
+    });
+}
+updateSummary();
+
+function renderMembers(){
+    const start=(currentPage-1)*membersPerPage;
+    const end=start+membersPerPage;
+    const currentMembers=filteredMembers.slice(start,end);
+    memberListEl.innerHTML="";
+    currentMembers.forEach(member=>{
+        const div=document.createElement("div");
+        div.className="member-item";
+        const img=document.createElement("img");
+        img.src=member.avatar;
+        div.appendChild(img);
+        const span=document.createElement("span");
+        span.textContent=member.name;
+        div.appendChild(span);
+        div.onclick=()=>window.open(member.facebook,"_blank");
+        memberListEl.appendChild(div);
+    });
+    const totalPages=Math.ceil(filteredMembers.length/membersPerPage);
+    pageInfoEl.textContent=`${currentPage} / ${totalPages}`;
+    prevPageBtn.disabled = currentPage <=1;
+    nextPageBtn.disabled = currentPage >= totalPages;
+}
+
+function showMembers(role){
+    filteredMembers = role === "all" ? [...allMembersData.member] : [...allMembersData[role]];
+    currentPage=1;
+    rolesContainer.style.display="none";
+    membersContainer.style.display="block";
+    memberTitleEl.textContent = role==="boss"?"The Boss Sunfield":role==="leader"?"Leader":role==="support"?"Support":"Member Sunfield";
+    renderMembers();
+}
+
+// Tabs
+document.querySelectorAll(".tab").forEach(tab=>{
+    tab.addEventListener("click",()=>{
+        document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+        tab.classList.add("active");
+        showMembers(tab.dataset.role);
+    });
+});
+
+// Summary Role cards click
+document.querySelectorAll(".role-card").forEach(card=>{
+    card.addEventListener("click",()=>{
+        showMembers(card.dataset.role);
+        document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+        document.querySelector(`.tab[data-role='${card.dataset.role}']`).classList.add("active");
+    });
+});
+
+prevPageBtn.addEventListener("click",()=>{if(currentPage>1){currentPage--; renderMembers();}});
+nextPageBtn.addEventListener("click",()=>{const totalPages=Math.ceil(filteredMembers.length/membersPerPage); if(currentPage<totalPages){currentPage++; renderMembers();}});
+
+backBtn.addEventListener("click",()=>{
+    membersContainer.style.display="none";
+    rolesContainer.style.display="block";
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    document.querySelector(".tab[data-role='all']").classList.add("active");
+});
+
+// Online Status Randomizer
+const featuredStatus = {
+    "Luksorn": true,
+    "Jayryux": false,
+    "Jezuz": true,
+    "Rabel": false,
+    "Shion": true,
+    "ลูก้า": true,
+    "Salmon": false,
+    "Zerk": true,
+    "Noel": false,
+    "Lin": true,
+    "Chanom": false,
+    "ThiwKhao": true,
+    "Xyn": false,
+    "Tee": true,
+    "Vincent": false
+};
+
+function updateFeaturedStatus(){
+    const container = document.getElementById("featuredMembers");
+    container.innerHTML = "";
+
+    for(const role in allMembersData){
+        allMembersData[role].forEach(member=>{
+            const shortName = member.name.split(" ")[0];
+            const status = featuredStatus[shortName] || false;
+            if(!status) return; // แสดงเฉพาะคนออนไลน์
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "featured-member-wrapper";
+
+            const memberDiv = document.createElement("div");
+            memberDiv.className = "featured-member";
+            memberDiv.onclick = ()=>window.open(member.facebook,"_blank");
+
+            const img = document.createElement("img");
+            img.src = member.avatar;
+            memberDiv.appendChild(img);
+
+            const span = document.createElement("div");
+            span.textContent = member.name;
+            memberDiv.appendChild(span);
+
+            wrapper.appendChild(memberDiv);
+
+            const dot = document.createElement("div");
+            dot.className = "status-dot online";
+            wrapper.appendChild(dot);
+
+            container.appendChild(wrapper);
+        });
+    }
+}
+
+// สุ่มเปลี่ยนสถานะใหม่ทุก 5 นาที
+function randomizeStatus(){
+    for(const name in featuredStatus){
+        featuredStatus[name] = Math.random() > 0.5;
+    }
+    updateFeaturedStatus();
+}
+
+// เรียกตอนเริ่มต้น
+updateFeaturedStatus();
+// อัปเดตทุก 5 นาที
+setInterval(randomizeStatus, 300000);
+</script>
+</body>
+</html>
